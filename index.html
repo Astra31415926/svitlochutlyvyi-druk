@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCI · Світлочутливий друк</title>
+<meta name="description" content="Програма підбирає кольори для друку так, щоб картинка змінювалася під червоним, зеленим і синім світлом. Модель SCI, Михайло Кашкаров.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#161718;--pan:#202224;--pan2:#2A2D30;--line:#3B3F43;--tx:#F0EEE8;--mut:#B4B3AD;--r:#FF5A4D;--g:#4FD372;--b:#6E9BFF;--ok:#8FE0A6;--bad:#FFB0A6;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Golos Text',system-ui,'Segoe UI',sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding:26px 0 18px}
+h1{font-size:26px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}h2{font-size:22px;line-height:1.25;margin:0 0 8px}h3{font-size:16px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px}.mut{color:var(--mut)}.sm{font-size:14px}
+button,.btn{font:inherit;font-weight:600;color:var(--tx);background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:hover{border-color:#6b7075}button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within{outline:3px solid #fff;outline-offset:2px}
+.main{background:var(--tx);color:#161718;border-color:var(--tx)}.main:hover{background:#fff}.main:disabled,button:disabled{opacity:.45;cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-weight:500;font-size:14px;padding:8px 12px}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:28px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mut);white-space:nowrap;padding:12px 16px}
+nav button[aria-selected=true]{color:var(--tx);border-color:var(--tx)}nav .help{margin-left:auto}
+.two{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:36px;align-items:start}
+.two>*,.lamps>*{min-width:0}
+.field{margin:0 0 18px}.field label,.lab{display:flex;justify-content:space-between;gap:12px;font-weight:500;margin-bottom:6px}.field output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.field .sm{margin:4px 0 0}
+input[type=range]{width:100%;height:28px;accent-color:#F0EEE8;margin:0}
+select,input[type=number]{font:inherit;width:100%;min-height:44px;color:var(--tx);background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:110px}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin-bottom:18px}.chk input{width:22px;height:22px;margin:1px 0 0;accent-color:#F0EEE8;flex:none}
+.sheet{background:repeating-conic-gradient(#303336 0 25%,#26292b 0 50%) 0 0/22px 22px;display:block;width:auto;max-width:100%;max-height:78vh;margin:0 auto}
+.drop{border:2px dashed #6b7075;border-radius:12px;padding:30px 20px;text-align:center;display:block;cursor:pointer;background:var(--pan)}.drop.over{border-color:#fff;background:var(--pan2)}
+.drop b{display:block;font-size:19px;margin-bottom:4px}.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.lamps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}
+.lamp{background:var(--pan);border-radius:12px;padding:14px}.lamp h3{display:flex;align-items:center;gap:9px}.lamp h3 i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.lamp canvas{width:100%;display:block;border-radius:6px}.empty{aspect-ratio:3/4;border:1px dashed var(--line);border-radius:6px;display:grid;place-items:center;color:var(--mut);text-align:center;padding:12px;font-size:14px}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);border-radius:6px;overflow:hidden;margin:4px 0 10px}.sw span{height:46px}
+.num{font-variant-numeric:tabular-nums}
+.note{border-radius:10px;padding:14px 16px;margin:0 0 16px;background:var(--pan2)}.note.bad{background:#46231F}.note.warn{background:#443815}.note.sim{background:#1F3550}.note p:last-child{margin:0}
+.verdict{font-size:19px;line-height:1.45;max-width:62ch}
+.pal{display:grid;grid-template-columns:repeat(8,1fr);gap:0;border-radius:10px;overflow:hidden;background:var(--pan);margin:8px 0 8px}.pal div{text-align:center;font-size:13px;padding-bottom:10px}.pal span{display:block;height:64px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--mut);font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;background:var(--pan);font-weight:500;padding:8px 14px}.seg button[aria-pressed=true]{background:var(--tx);color:#161718}
+.sec{margin-top:36px}.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+#busy{position:fixed;inset:0;background:rgba(10,10,11,.82);display:grid;place-items:center;z-index:9;font-size:19px;text-align:center;padding:20px}
+.corner{position:relative;touch-action:none;max-width:760px}.corner canvas{width:100%;display:block;border-radius:8px;touch-action:none;cursor:crosshair}
+.views{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.views figure{margin:0}.views canvas{width:100%;display:block;border-radius:8px;background:#000}.views figcaption{font-size:14px;margin-top:6px}
+.paper{background:#fff;color:#161718;border-radius:6px;max-width:820px;margin:0 auto;padding:34px 38px;font-size:14.5px;line-height:1.42}.paper h2{font-size:24px;margin-bottom:4px}
+.paper ol{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:16px 26px}.paper ol>li{border-top:2px solid #161718;padding-top:9px}.paper ol>li h3{font-size:16px}.paper li ul{margin:0;padding-left:18px;list-style:disc}.paper svg{width:100%;height:auto;display:block;margin:4px 0 8px}.paper .url{font-weight:600;word-break:break-all}
+.paper .stop{margin-top:16px;border:2px solid #B3261E;border-radius:6px;padding:9px 14px}
+@media(max-width:860px){.two{grid-template-columns:1fr;gap:26px}.lamps{grid-template-columns:1fr}.pal{grid-template-columns:repeat(4,1fr)}.views{grid-template-columns:1fr 1fr}.empty{aspect-ratio:auto;min-height:90px}.paper{padding:22px 18px}.paper ol{grid-template-columns:1fr}nav button{padding:12px 11px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s,border-color .15s}}
+@media print{@page{size:A4;margin:9mm}body{background:#fff}header,nav,.noprint,.pane:not(#p-help){display:none!important}#p-help{display:block!important}.wrap{padding:0;max-width:none}.paper{padding:0;font-size:12.4px;max-width:none}.paper ol{grid-template-columns:1fr 1fr;gap:9px 22px;margin-top:10px}.paper ol>li{break-inside:avoid}.paper svg{max-height:37mm}}
+</style></head><body><div class="wrap">
+<header><div><h1>Світлочутливий друк</h1><div class="mut">Підбір кольорів за моделлю SCI · Михайло Кашкаров</div></div>
+<div class="tools"><button id="bSave">Зберегти проєкт</button><button id="bOpen">Відкрити проєкт</button><button id="bNew">Почати спочатку</button><input type="file" id="fProj" accept=".json,application/json" hidden></div></header>
+<nav role="tablist"><button role="tab" data-t="sheet">1. Аркуш</button><button role="tab" data-t="photo">2. Фото</button><button role="tab" data-t="res">3. Результат</button><button role="tab" data-t="art">4. Принт</button><button role="tab" data-t="help" class="help">Інструкція</button></nav>
+<div id="simNote" class="note sim noprint" hidden><p>Це навчальний режим: фото змодельовані програмою, а не зняті зі справжнього друку. Кольори з нього не годяться для принтів.</p></div>
+
+<section class="pane two" id="p-sheet"><div>
+<h2 id="shTitle"></h2><p id="shText"></p>
+<div id="shSet">
+<div class="field"><label for="size">Розмір аркуша</label><select id="size"><option value="297x420">A3, 29,7 × 42 см</option><option value="210x297">A4, 21 × 29,7 см</option><option value="280x400">28 × 40 см</option><option value="own">Свій розмір</option></select></div>
+<div class="row field" id="own" hidden><div><label for="ow">Ширина, см</label><input type="number" id="ow" min="18" max="100" step="0.5" value="30"></div><div><label for="oh">Висота, см</label><input type="number" id="oh" min="25" max="120" step="0.5" value="40"></div></div>
+<div class="field"><label for="pitch">Розмір квадрата <output id="oPitch"></output></label><input type="range" id="pitch" min="8" max="20" step="0.5"><p class="sm mut">Менші квадрати дають більше відтінків, але їх важче зняти.</p></div>
+<div class="field"><label for="gap">Білий проміжок <output id="oGap"></output></label><input type="range" id="gap" min="2" max="6" step="0.5"></div>
+<div class="field"><label for="dpi">Точок на дюйм у файлі <output id="oDpi"></output></label><input type="range" id="dpi" min="150" max="300" step="50"></div></div>
+<div class="field" id="radF" hidden><label for="rad">Як далеко шукати навколо знайдених кольорів <output id="oRad"></output></label><input type="range" id="rad" min="4" max="50" step="1"></div>
+<div id="shErr" class="note bad" hidden></div>
+<button class="main" id="bSheet">Завантажити аркуш (PNG)</button><p class="sm mut" id="shInfo" style="margin-top:12px"></p>
+</div><canvas id="cSheet" class="sheet" role="img" aria-label="Вигляд аркуша-пробника"></canvas></section>
+
+<section class="pane" id="p-photo" hidden><h2 id="phTitle"></h2>
+<p>Зніміть надрукований аркуш три рази: під червоним, зеленим і синім ліхтарем. Можна завантажити всі фото разом, програма сама зрозуміє, де який колір.</p>
+<label class="drop" id="drop"><input type="file" id="fPhoto" accept="image/*" multiple><b>Додати фото</b><span class="mut">Натисніть або перетягніть сюди файли</span></label>
+<div id="phErr" style="margin-top:16px"></div>
+<div id="cornerBox" hidden class="sec"><h3>Вкажіть мітки вручну</h3><p>Перетягніть чотири кружечки на центри чорних квадратних міток по кутах аркуша.</p><div class="corner"><canvas id="cCorner"></canvas></div><div class="acts"><button class="main" id="bCorner">Виміряти</button><button id="bCornerX">Скасувати</button></div></div>
+<div class="lamps" id="phLamps"></div>
+<div class="acts"><button class="main" id="bRes" disabled>Показати результат</button><button id="bSim">Спробувати без друку</button></div>
+<p class="sm mut" style="margin-top:10px">«Спробувати без друку» створить навчальні фото, щоб побачити, як працює програма.</p></section>
+
+<section class="pane" id="p-res" hidden><div id="resNone" class="note"><p>Результат з’явиться, коли будуть виміряні всі три фото.</p></div><div id="resBody">
+<h2 id="vHead"></h2><p class="verdict" id="vText"></p>
+<div class="acts" style="margin:0 0 6px"><button class="main" id="bNext"></button><button id="bToArt">Перейти до принта</button></div>
+<div class="sec"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center"><h2 style="margin:0">Вісім кольорів під трьома ліхтарями</h2><div class="seg" id="segView"><button data-v="raw">Звичайні</button><button data-v="new">Підібрані</button></div></div>
+<p class="mut" style="margin-top:8px">У кожному рядку чотири кольори стоять впритул. Якщо межі між ними не видно, фарби під цим світлом зливаються, як треба.</p><div class="lamps" id="resLamps"></div></div>
+<div class="sec two"><div><h2>Налаштування підбору</h2>
+<div class="field"><label for="w">Що важливіше <output id="oW"></output></label><input type="range" id="w" min="1" max="12" step="0.5"><div class="lab sm mut"><span>контраст</span><span>рівність тонів</span></div></div>
+<label class="chk"><input type="checkbox" id="perLamp"><span>Окрема шкала для кожного ліхтаря<br><span class="sm mut">Без галочки світлі й темні рівні однакові під усіма ліхтарями, як у моделі SCI. З галочкою контраст може вирости.</span></span></label></div>
+<div><h2>Палітра для файлу</h2><div class="pal" id="pal"></div><p class="sm mut">Числа — червоний, зелений, синій у файлі для друку. Вони діють лише для цього принтера, плівки й ліхтарів.</p><div id="fabNote"></div></div></div>
+<div class="sec"><h2>Перебіг підбору</h2><table><thead><tr><th>Аркуш</th><th>Різниця тонів</th><th>Контраст</th><th>Звідки числа</th></tr></thead><tbody id="hist"></tbody></table><p class="sm mut" style="margin-top:10px">Шкала світлоти від 0 до 100. Різниця тонів: чим менше, тим краще. Контраст: чим більше, тим краще.</p></div>
+</div></section>
+
+<section class="pane" id="p-art" hidden><div id="artNone" class="note"><p>Спочатку потрібна палітра: виміряйте хоча б один аркуш.</p></div><div id="artBody"><h2>Перетворити картинку для друку</h2>
+<p>Додайте кольорову картинку, у якій три зображення лежать у червоному, зеленому й синьому каналах, або три чорно-білі шари окремо.</p>
+<div class="seg" id="segArt" style="margin-bottom:16px"><button data-m="rgb">Одна кольорова</button><button data-m="lay">Три шари</button></div>
+<div id="inRgb"><label class="drop"><input type="file" id="fArt" accept="image/*"><b>Додати картинку</b><span class="mut" id="nArt">PNG або JPEG</span></label></div>
+<div id="inLay" class="lamps" style="margin-top:0" hidden><label class="drop"><input type="file" data-l="0" accept="image/*"><b>Під червоним</b><span class="mut">чорно-білий шар</span></label><label class="drop"><input type="file" data-l="1" accept="image/*"><b>Під зеленим</b><span class="mut">чорно-білий шар</span></label><label class="drop"><input type="file" data-l="2" accept="image/*"><b>Під синім</b><span class="mut">чорно-білий шар</span></label></div>
+<div class="two sec" id="artWork" hidden><div>
+<div class="field"><label for="sharp">Чіткість розділення <output id="oSharp"></output></label><input type="range" id="sharp" min="1" max="4" step="0.1" value="1"><p class="sm mut">Більше значення прибирає півтони.</p></div>
+<label class="chk"><input type="checkbox" id="noBlack"><span>Не друкувати чорний фон<br><span class="sm mut">Замість чорного буде видно тканину.</span></span></label>
+<div class="field" id="nbF" hidden><label for="nb">Що вважати чорним <output id="oNb"></output></label><input type="range" id="nb" min="4" max="80" step="1" value="16"></div>
+<div id="nbNote"></div><button class="main" id="bArt">Завантажити файл для друку</button></div>
+<div><div class="seg" id="segBA"><button data-v="raw">Без корекції</button><button data-v="new">З корекцією</button></div><div class="views" id="views"></div><p class="sm mut">Прогноз за виміряними квадратами. Остаточно вирішує пробний друк.</p></div></div></div></section>
+
+<section class="pane" id="p-help" hidden><div class="acts noprint" style="margin:0 0 18px;justify-content:center"><button class="main" id="bPrint">Надрукувати інструкцію</button></div>
+<div class="paper"><h2>Пробний друк під трьома ліхтарями</h2><div id="urlRow">Програма: <span class="url" id="url"></span></div>
+<ol>
+<li><h3>1. Завантажте аркуш</h3>
+<svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="#EFEDE7"/><g transform="translate(108,8)"><rect width="76" height="104" fill="#fff" stroke="#161718"/><g fill="#161718"><rect x="5" y="5" width="11" height="11"/><rect x="60" y="5" width="11" height="11"/><rect x="5" y="88" width="11" height="11"/><rect x="60" y="88" width="11" height="11"/></g><g fill="#fff"><rect x="8" y="8" width="5" height="5"/><rect x="63" y="8" width="5" height="5"/><rect x="8" y="91" width="5" height="5"/><rect x="63" y="91" width="5" height="5"/></g><g id="hs"></g></g></svg>
+<ul><li>Відкрийте вкладку «Аркуш».</li><li>Виберіть розмір і натисніть «Завантажити аркуш».</li></ul></li>
+<li><h3>2. Надрукуйте на тканині</h3>
+<svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="#EFEDE7"/><path d="M108 14l-42 24 14 26 16-8v56h108V56l16 8 14-26-42-24c-10 14-74 14-84 0z" fill="#2A2D30"/><rect x="124" y="38" width="52" height="68" fill="#fff"/><g fill="#161718"><rect x="128" y="42" width="8" height="8"/><rect x="164" y="42" width="8" height="8"/><rect x="128" y="94" width="8" height="8"/><rect x="164" y="94" width="8" height="8"/></g><g><rect x="130" y="56" width="9" height="9" fill="#e4007c"/><rect x="141" y="56" width="9" height="9" fill="#00a2e0"/><rect x="152" y="56" width="9" height="9" fill="#ffd900"/><rect x="163" y="56" width="7" height="9" fill="#2a9d46"/><rect x="130" y="68" width="9" height="9" fill="#234a9c"/><rect x="141" y="68" width="9" height="9" fill="#d8352a"/><rect x="152" y="68" width="9" height="9" fill="#888"/><rect x="163" y="68" width="7" height="9" fill="#7a3d92"/></g></svg>
+<ul><li>Масштаб 100 %, біла підкладка ввімкнена.</li><li>Без корекції та «покращення» кольору.</li><li>Прозорі віконця не заповнюйте.</li><li>Налаштування однакові для всіх аркушів.</li></ul></li>
+<li><h3>3. Поставте світло</h3>
+<svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="#1C1E20"/><rect x="60" y="100" width="180" height="5" fill="#F0EEE8"/><path d="M52 26L100 100H232z" fill="#FF5A4D" opacity=".45"/><rect x="34" y="12" width="26" height="15" rx="3" transform="rotate(42 47 20)" fill="#FF5A4D"/><rect x="132" y="14" width="36" height="7" rx="2" fill="#F0EEE8"/><path d="M150 24V94" stroke="#F0EEE8" stroke-dasharray="4 4"/><text x="184" y="22" fill="#F0EEE8" font-size="12">телефон</text><text x="12" y="52" fill="#F0EEE8" font-size="12">ліхтар</text><text x="246" y="107" fill="#F0EEE8" font-size="12">аркуш</text></svg>
+<ul><li>Повна темрява, вікна й екрани закриті.</li><li>Аркуш рівно, без складок.</li><li>Телефон на штативі прямо над аркушем.</li><li>Ліхтар збоку, за метр або далі, щоб світло було рівним і без відблисків.</li></ul></li>
+<li><h3>4. Налаштуйте iPhone</h3>
+<svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="#EFEDE7"/><rect x="112" y="5" width="76" height="110" rx="10" fill="#161718"/><rect x="117" y="14" width="66" height="78" fill="#7d231c"/><rect x="127" y="22" width="40" height="58" fill="#f5b3ab"/><rect x="137" y="40" width="20" height="20" fill="none" stroke="#FFD900" stroke-width="2"/><path d="M172 32v36" stroke="#FFD900" stroke-width="2"/><circle cx="172" cy="58" r="4" fill="#FFD900"/><circle cx="150" cy="103" r="7" fill="#fff"/><text x="196" y="54" font-size="12" fill="#161718">темніше</text><path d="M206 60v16m-4-5l4 5 4-5" stroke="#161718" fill="none" stroke-width="1.6"/></svg>
+<ul><li>Параметри → Камера → Формати → «Найсумісніший» (JPEG).</li><li>Об’єктив 1×. Спалах, нічний режим і Live вимкнені.</li><li>Аркуш займає майже весь кадр, видно всі 4 кути.</li><li>Утримуйте палець на аркуші, доки не з’явиться фіксація, і потягніть сонечко вниз: білий має бути трохи тьмяним.</li></ul></li>
+<li><h3>5. Зробіть три фото</h3>
+<svg viewBox="0 0 300 74" aria-hidden="true"><rect width="300" height="74" fill="#1C1E20"/><circle cx="75" cy="37" r="24" fill="#FF5A4D"/><circle cx="150" cy="37" r="24" fill="#4FD372"/><circle cx="225" cy="37" r="24" fill="#6E9BFF"/><g font-size="19" font-weight="700" text-anchor="middle" fill="#161718"><text x="75" y="44">1</text><text x="150" y="44">2</text><text x="225" y="44">3</text></g></svg>
+<ul><li>Тільки червоний, тільки зелений, тільки синій.</li><li>Між знімками нічого не рухайте, лише змінюйте колір і заново фіксуйте яскравість.</li><li>Фото не обробляйте.</li></ul></li>
+<li><h3>6. Завантажте фото в програму</h3>
+<svg viewBox="0 0 300 74" aria-hidden="true"><rect width="300" height="74" fill="#EFEDE7"/><g stroke="#161718" stroke-width="2" fill="none"><rect x="40" y="15" width="34" height="44"/><path d="M92 37h36m-7-6l7 6-7 6"/><rect x="142" y="12" width="60" height="42" rx="3"/><path d="M160 62h24M172 54v8"/><path d="M218 37h30m-7-6l7 6-7 6"/></g><text x="57" y="42" text-anchor="middle" font-size="14" fill="#161718">3×</text><text x="172" y="38" text-anchor="middle" font-size="13" fill="#161718">SCI</text><text x="272" y="43" text-anchor="middle" font-size="17" font-weight="700" fill="#161718">№ 2</text></svg>
+<ul><li>Передавайте фото як файл, без стиснення.</li><li>Натисніть «Показати результат», потім «Створити аркуш 2».</li><li>Повторіть кроки 1–6, доки програма не напише «Готово».</li><li>Натисніть «Зберегти проєкт» і надішліть цей файл художнику.</li></ul></li>
+</ol><div class="stop"><b>Не змінюйте</b> принтер, плівку, профіль друку й ліхтарі, доки підбір не закінчено. Інакше треба почати з першого аркуша.</div></div></section>
+</div><div id="busy" hidden role="status"></div>
+<script>
+/* ===== Ядро: лист, пошук міток, вимірювання, модель, підбір кольорів ===== */
+const Core = (() => {
+const LIN = new Float32Array(256);
+for (let i=0;i<256;i++){ const v=i/255; LIN[i]= v<=0.04045? v/12.92 : Math.pow((v+0.055)/1.055,2.4); }
+const toL = y => { y=Math.max(0,Math.min(1.15,y)); return y>0.008856 ? 116*Math.cbrt(y)-16 : 903.3*y; };
+const fromL = L => L>8 ? Math.pow((L+16)/116,3) : L/903.3;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const CLS=[[1,1,1],[1,1,0],[1,0,1],[0,1,1],[1,0,0],[0,1,0],[0,0,1],[0,0,0]];
+const CLSNAME=['білий','жовтий','пурпуровий','блакитний','червоний','зелений','синій','чорний'];
+const TINT=[[1,.13,.10],[.12,1,.22],[.16,.27,1]];
+const PRE=[1,0,1,1,0,0,1,0], NB=28;
+
+function idBits(id,round){
+  const b=[...PRE]; for(let i=7;i>=0;i--) b.push(id>>i&1); for(let i=3;i>=0;i--) b.push(round>>i&1);
+  const cs=(id*167+round*59+101)&255; for(let i=7;i>=0;i--) b.push(cs>>i&1); return b;
+}
+/* p: {W,H,pitch,gap,id,round,centers?,radius?} у міліметрах */
+function layout(p){
+  const {W,H,pitch,gap}=p, M=8, m=clamp(Math.max(W,H)/210,1.4,4), F=7*m;
+  const fc=M+F/2, markers=[[fc,fc],[W-fc,fc],[W-fc,H-fc],[fc,H-fc]];
+  const sx=M+F+2.5*m, strip={x:sx,y:fc-2*m,w:W-2*sx,h:4*m};
+  const demoH=clamp(H*0.17,34,120), top=M+F+2*m, bottom=H-M-F-2*m-demoH-4;
+  const cols=Math.floor((W-2*M+gap)/pitch), rows=Math.floor((bottom-top)/pitch);
+  const x0=(W-cols*pitch)/2+pitch/2, y0=top+pitch/2;
+  const R=rng(p.id*7919+p.round*104729+cols*31+rows);
+  const cells=[], isA=new Set();
+  const ac=Math.max(2,Math.round(cols/6)), ar=Math.max(2,Math.round(rows/6));
+  for(let j=0;j<ar;j++)for(let i=0;i<ac;i++) isA.add(Math.round((j+.5)*rows/ar-.5)*cols+Math.round((i+.5)*cols/ac-.5));
+  const free=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const cell={c,r,x:x0+c*pitch,y:y0+r*pitch,type:'color',rgb:null}; cells.push(cell);
+    if(isA.has(r*cols+c)) cell.type='anchor'; else free.push(cell);
+  }
+  for(let i=free.length-1;i>0;i--){const j=Math.floor(R()*(i+1)); [free[i],free[j]]=[free[j],free[i]];}
+  let k=0; const nf=Math.min(6,Math.max(3,Math.round(free.length*0.012)));
+  for(;k<nf;k++) free[k].type='fabric';
+  const avail=free.length-k; let n=2; while((n+1)**3<=avail*0.94) n++; n=Math.min(n,12);
+  const lat=p.n||n, node=i=>[Math.round((i%lat)*255/(lat-1)),Math.round((Math.floor(i/lat)%lat)*255/(lat-1)),Math.round(Math.floor(i/lat/lat)*255/(lat-1))];
+  const cols8=CLS.map(c=>c.map(v=>v*255));
+  if(p.round===1){
+    const list=[]; for(let i=0;i<lat**3;i++) list.push(node(i));
+    while(list.length<avail) list.push(list.length%3===0? cols8[Math.floor(R()*8)] : node(Math.floor(R()*lat**3)));
+    for(let i=0;i<avail;i++) free[k+i].rgb=list[i];
+  } else {
+    const reps=clamp(Math.floor(avail*0.014),3,6), nc=clamp(Math.round(avail*0.09),16,48); let q=k;
+    for(let c=0;c<8;c++)for(let i=0;i<reps;i++){free[q].rgb=p.centers[c].slice();free[q].cls=c;q++;}
+    for(let i=0;i<nc;i++){free[q].rgb=i<8?cols8[i]:node(Math.floor(R()*lat**3));free[q].ctrl=1;q++;}
+    let c=0; while(q<free.length){ free[q].rgb=p.centers[c%8].map(v=>Math.round(clamp(v+(R()*2-1)*p.radius,0,255))); c++; q++; }
+  }
+  return {...p,n:lat,M,m,F,markers,strip,demoH,cols,rows,x0,y0,cells,demoY:bottom+2,bits:idBits(p.id,p.round),s:pitch-gap};
+}
+/* три незалежні картинки для перевірки оком; u,v у [0,1] */
+function demoBits(u,v){
+  const x=u-.5,y=v-.5,r=Math.hypot(x,y),a=Math.atan2(y,x);
+  const A = r<.17 || (r>.21 && r<.40-.05*Math.abs(Math.sin(a*8)) && Math.cos(a*16)>.05) ;
+  const q=(X,Y,s)=>Math.max(Math.abs(X),Math.abs(Y))<s;
+  const X=(x+y)*Math.SQRT1_2,Y=(y-x)*Math.SQRT1_2;
+  const B = (q(x,y,.29)||q(X,Y,.29)) && !((q(x,y,.225)||q(X,Y,.225))) || (r<.15&&r>.085) || (r>.44&&r<.475);
+  const w=.035*Math.sin(u*Math.PI*6);
+  const C = (Math.hypot(x-.02,y+.10)<.27 && Math.hypot(x-.13,y+.16)>.22) || [.76,.84,.92].some(t=>Math.abs(v-t-w*.6)<.021&&u>.08&&u<.92);
+  return [A?1:0,B?1:0,C?1:0];
+}
+const clsOf=b=>CLS.findIndex(c=>c[0]===b[0]&&c[1]===b[1]&&c[2]===b[2]);
+function drawDemo(ctx,x,y,s,pal){
+  x=Math.round(x);y=Math.round(y);s=Math.round(s); const im=ctx.createImageData(s,s),d=im.data;
+  for(let j=0,o=0;j<s;j++)for(let i=0;i<s;i++,o+=4){const c=pal[clsOf(demoBits((i+.5)/s,(j+.5)/s))];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255;}
+  ctx.putImageData(im,x,y);
+}
+const RAW8=CLS.map(c=>c.map(v=>v*255));
+function demoBoxes(L){
+  const s=L.demoH-6, y=L.demoY+1, out=[{kind:'raw',x:L.M,y,s}];
+  if(L.round>1) out.push({kind:'new',x:L.M+s+6,y,s});
+  const bx=L.M+(L.round>1?2:1)*(s+6)+2, bw=L.W-L.M-bx; return {boxes:out,bar:{x:bx,y,w:bw,h:s}};
+}
+function drawSheet(ctx,L,q){
+  const R=(x,y,w,h)=>{const a=Math.round(x*q),b=Math.round(y*q);ctx.fillRect(a,b,Math.round((x+w)*q)-a,Math.round((y+h)*q)-b);};
+  ctx.fillStyle='#fff';R(0,0,L.W,L.H);
+  for(const [x,y] of L.markers){const m=L.m;ctx.fillStyle='#000';R(x-3.5*m,y-3.5*m,7*m,7*m);ctx.fillStyle='#fff';R(x-2.5*m,y-2.5*m,5*m,5*m);ctx.fillStyle='#000';R(x-1.5*m,y-1.5*m,3*m,3*m);}
+  const cw=L.strip.w/NB;ctx.fillStyle='#000';L.bits.forEach((b,i)=>{if(b)R(L.strip.x+i*cw,L.strip.y,cw,L.strip.h);});
+  for(const c of L.cells){const s=L.s,x=c.x-s/2,y=c.y-s/2;
+    if(c.type==='fabric'){const a=Math.round(x*q),b=Math.round(y*q);ctx.clearRect(a,b,Math.round((x+s)*q)-a,Math.round((y+s)*q)-b);}
+    else if(c.type==='anchor'){ctx.fillStyle='#000';R(x,y,s,s);ctx.fillStyle='#fff';R(c.x-s*.31,c.y-s*.31,s*.62,s*.62);ctx.fillStyle='#000';R(c.x-s*.14,c.y-s*.14,s*.28,s*.28);}
+    else{ctx.fillStyle=`rgb(${c.rgb})`;R(x,y,s,s);}
+  }
+  const D=demoBoxes(L), pal=L.centers||RAW8;
+  for(const b of D.boxes) drawDemo(ctx,b.x*q,b.y*q,b.s*q,b.kind==='raw'?RAW8:pal);
+  if(D.bar.w>20){const rows=L.round>1?2:1,h=D.bar.h/rows-(rows-1)*2;
+    for(let r=0;r<rows;r++)for(let i=0;i<8;i++){ctx.fillStyle=`rgb(${(r?pal:RAW8)[i]})`;R(D.bar.x+i*D.bar.w/8,D.bar.y+r*(h+4),D.bar.w/8,h);}}
+  ctx.fillStyle='#000';ctx.textBaseline='middle';ctx.textAlign='center';
+  const fs=clamp(L.m*1.9,2.6,6);ctx.font=`600 ${fs*q}px sans-serif`;
+  ctx.fillText(`SCI  ·  аркуш ${L.round}  ·  № ${L.id}`,L.W/2*q,(L.H-L.M-L.F*.66)*q);
+  ctx.font=`${fs*.72*q}px sans-serif`;
+  ctx.fillText('Друкувати 100 %, без корекції кольору',L.W/2*q,(L.H-L.M-L.F*.26)*q);
+}
+
+/* ---------- геометрія ---------- */
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;
+  [A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];if(Math.abs(A[i][i])<1e-12)return null;
+  for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i];}}
+  for(let i=n-1;i>=0;i--){for(let c=i+1;c<n;c++)b[i]-=A[i][c]*b[c];b[i]/=A[i][i];}return b;}
+function homography(src,dst){const A=[],b=[];for(let i=0;i<4;i++){const[x,y]=src[i],[u,v]=dst[i];
+  A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);}return solve(A,b);}
+const apply=(h,x,y)=>{const w=h[6]*x+h[7]*y+1;return[(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w];};
+
+/* ---------- пошук міток ---------- */
+function findFinders(g,w,h){
+  const I=new Float64Array((w+1)*(h+1));
+  for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+s;}}
+  const bin=new Uint8Array(w*h),rad=Math.round(Math.max(w,h)/28);
+  for(let y=0;y<h;y++){const a=Math.max(0,y-rad),b=Math.min(h,y+rad+1);for(let x=0;x<w;x++){const c=Math.max(0,x-rad),d=Math.min(w,x+rad+1);
+    const mean=(I[b*(w+1)+d]-I[a*(w+1)+d]-I[b*(w+1)+c]+I[a*(w+1)+c])/((b-a)*(d-c));bin[y*w+x]=g[y*w+x]<mean*0.82?1:0;}}
+  const ok=r=>{const t=r[0]+r[1]+r[2]+r[3]+r[4];if(t<11)return false;const m=t/7,v=m*.62+.6;
+    return Math.abs(r[0]-m)<v&&Math.abs(r[1]-m)<v&&Math.abs(r[2]-3*m)<3*m*.45+.6&&Math.abs(r[3]-m)<v&&Math.abs(r[4]-m)<v;};
+  const cross=(x,y,dx,dy,lim)=>{const at=(i)=>{const X=x+dx*i,Y=y+dy*i;return X<0||Y<0||X>=w||Y>=h?-1:bin[Y*w+X];};
+    if(at(0)!==1)return null;const r=[0,0,0,0,0];let i=0;while(at(i)===1&&r[2]<lim){r[2]++;i++;}const e2=i;while(at(i)===0&&r[3]<lim){r[3]++;i++;}while(at(i)===1&&r[4]<lim){r[4]++;i++;}
+    i=-1;while(at(i)===1&&r[2]<lim*2){r[2]++;i--;}const s2=i+1;while(at(i)===0&&r[1]<lim){r[1]++;i--;}while(at(i)===1&&r[0]<lim){r[0]++;i--;}
+    return ok(r)?{c:(s2+e2-1)/2,t:r[0]+r[1]+r[2]+r[3]+r[4]}:null;};
+  const cand=[];
+  for(let y=0;y<h;y++){const run=[];let x=0;while(x<w){const v=bin[y*w+x],s=x;while(x<w&&bin[y*w+x]===v)x++;run.push([v,s,x-s]);}
+    for(let i=0;i+4<run.length;i++){if(!run[i][0])continue;const r=[0,1,2,3,4].map(k=>run[i+k][2]);if(!ok(r))continue;
+      const cx=Math.round(run[i+2][1]+r[2]/2-.5),t=r[0]+r[1]+r[2]+r[3]+r[4];const v=cross(cx,y,0,1,t);if(!v)continue;const cy=Math.round(y+v.c);
+      const hh=cross(cx,cy,1,0,t*1.5);if(!hh)continue;const px=cx+hh.c,py=y+v.c,sz=(v.t+hh.t)/2;if(v.t/hh.t>1.7||hh.t/v.t>1.7)continue;
+      const e=cand.find(k=>Math.hypot(k.x-px,k.y-py)<sz*.4);
+      if(e){e.x=(e.x*e.n+px)/(e.n+1);e.y=(e.y*e.n+py)/(e.n+1);e.sz=(e.sz*e.n+sz)/(e.n+1);e.n++;}else cand.push({x:px,y:py,sz,n:1});}}
+  return cand.filter(c=>c.n>=2).sort((a,b)=>b.n/b.sz-a.n/a.sz||b.sz-a.sz).slice(0,16);
+}
+function readStrip(g,w,h,H,L){
+  const v=[];for(let i=0;i<NB;i++){let s=0,n=0;for(const dx of[-.22,0,.22])for(const dy of[-.25,0,.25]){const[x,y]=apply(H,L.strip.x+(i+.5+dx)*L.strip.w/NB,L.strip.y+(.5+dy)*L.strip.h);
+    const X=Math.round(x),Y=Math.round(y);if(X<0||Y<0||X>=w||Y>=h)return null;s+=g[Y*w+X];n++;}v.push(s/n);}
+  const lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<18)return null;const b=v.map(t=>t<(lo+hi)/2?1:0);
+  for(let i=0;i<8;i++)if(b[i]!==PRE[i])return null;let id=0,rd=0;for(let i=0;i<8;i++)id=id*2+b[8+i];for(let i=0;i<4;i++)rd=rd*2+b[16+i];
+  return idBits(id,rd).every((t,i)=>t===b[i])?{id,round:rd}:null;
+}
+function locate(g,w,h,L){
+  const F=findFinders(g,w,h);let other=null,mir=false;
+  const tryQ=(q)=>{for(let r=0;r<4;r++){const p=[0,1,2,3].map(i=>q[(i+r)%4]);const Hm=homography(L.markers,p);if(!Hm)continue;const s=readStrip(g,w,h,Hm,L);
+      if(s){if(s.id===L.id&&s.round===L.round)return p;other=s;}
+      const p2=[p[1],p[0],p[3],p[2]],H2=homography(L.markers,p2),s2=H2&&readStrip(g,w,h,H2,L);if(s2&&s2.id===L.id)mir=true;}return null;};
+  const n=F.length;
+  for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)for(let d=c+1;d<n;d++){
+    const q=[F[a],F[b],F[c],F[d]],sz=q.map(k=>k.sz);if(Math.max(...sz)/Math.min(...sz)>2.2)continue;
+    const mx=q.reduce((s,k)=>s+k.x,0)/4,my=q.reduce((s,k)=>s+k.y,0)/4;q.sort((u,v)=>Math.atan2(u.y-my,u.x-mx)-Math.atan2(v.y-my,v.x-mx));
+    let ar=0;for(let i=0;i<4;i++){const u=q[i],v=q[(i+1)%4];ar+=u.x*v.y-v.x*u.y;}if(Math.abs(ar)/2<w*h*.05)continue;
+    const p=tryQ(q.map(k=>[k.x,k.y]));if(p)return{pts:p,found:F};}
+  return{pts:null,found:F,other,mirrored:mir};
+}
+
+/* ---------- вимірювання одного фото ---------- */
+class PhotoError extends Error{constructor(code,msg){super(msg);this.code=code;}}
+/* img: ImageData; corners — необов'язкові ручні кути (центри міток у пікселях фото: ЛВ, ПВ, ПН, ЛН) */
+function measure(img,L,corners){
+  const W=img.width,Hh=img.height,D=img.data,ds=Math.max(1,Math.max(W,Hh)/2000),w=Math.floor(W/ds),h=Math.floor(Hh/ds);
+  const sum=[0,0,0];for(let i=0;i<D.length;i+=4*97){sum[0]+=LIN[D[i]];sum[1]+=LIN[D[i+1]];sum[2]+=LIN[D[i+2]];}
+  const order=[0,1,2].sort((a,b)=>sum[b]-sum[a]);let ch=order[0];
+  const gray=(c)=>{const g=new Float32Array(w*h),k=Math.max(1,Math.round(ds));for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=Math.floor(x*ds),Y=Math.floor(y*ds);let s=0,n=0;
+    for(let j=0;j<k&&Y+j<Hh;j++)for(let i=0;i<k&&X+i<W;i++){s+=D[((Y+j)*W+X+i)*4+c];n++;}g[y*w+x]=s/n;}return g;};
+  let pts,auto=true;
+  if(corners){pts=corners;auto=false;}
+  else{let r=locate(gray(ch),w,h,L);if(!r.pts){const r2=locate(gray(order[1]),w,h,L);if(r2.pts)r=r2;else{r.other=r.other||r2.other;r.mirrored=r.mirrored||r2.mirrored;}}
+    if(!r.pts){if(r.other)throw new PhotoError('other',`На фото аркуш ${r.other.round} № ${r.other.id}, а потрібен аркуш ${L.round} № ${L.id}.`);
+      if(r.mirrored)throw new PhotoError('mirror','Аркуш надруковано дзеркально. Його треба перенести на тканину або надрукувати без відзеркалення.');
+      throw new PhotoError('markers','Не бачу всіх чотирьох міток по кутах.');}
+    pts=r.pts.map(([x,y])=>[(x+.5)*ds-.5,(y+.5)*ds-.5]);}
+  let H=homography(L.markers,pts);if(!H)throw new PhotoError('markers','Кути вказано неправильно.');
+  if(corners){let best=null;for(let r=0;r<4&&!best;r++){const p=[0,1,2,3].map(i=>pts[(i+r)%4]),h2=homography(L.markers,p.map(([x,y])=>[x/ds,y/ds]));if(h2&&readStrip(gray(ch),w,h,h2,L))best=p;}if(best){pts=best;H=homography(L.markers,pts);}}
+  const pxmm=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])/(L.markers[1][0]-L.markers[0][0]);
+  const q=clamp(pxmm,2,Math.min(7,3000/Math.max(L.W,L.H))),rw=Math.round(L.W*q),rh=Math.round(L.H*q),rect=new Float32Array(rw*rh);
+  for(let y=0,o=0;y<rh;y++)for(let x=0;x<rw;x++,o++){const X=(x+.5)/q,Y=(y+.5)/q,wz=H[6]*X+H[7]*Y+1;const u=(H[0]*X+H[1]*Y+H[2])/wz,v=(H[3]*X+H[4]*Y+H[5])/wz;
+    const a=Math.floor(u),b=Math.floor(v);if(a<0||b<0||a>=W-1||b>=Hh-1){rect[o]=0;continue;}const fx=u-a,fy=v-b,i=(b*W+a)*4+ch,j=i+W*4;
+    rect[o]=(LIN[D[i]]*(1-fx)+LIN[D[i+4]]*fx)*(1-fy)+(LIN[D[j]]*(1-fx)+LIN[D[j+4]]*fx)*fy;}
+  /* уточнення по внутрішніх мітках: тканина може бути зім'ята, об'єктив — трохи кривий */
+  const an=[],s=L.s,tR=Math.round(L.pitch*.5*q),st=Math.max(1,Math.round(q/3)),T=[];
+  for(let j=-tR;j<=tR;j+=st)for(let i=-tR;i<=tR;i+=st){const a=Math.max(Math.abs(i),Math.abs(j))/q;T.push([i,j,a<s*.14?0:a<s*.31?1:a<s*.5?0:1]);}
+  const tm=T.reduce((z,t)=>z+t[2],0)/T.length,ts=Math.sqrt(T.reduce((z,t)=>z+(t[2]-tm)**2,0));
+  const ncc=(cx,cy)=>{let m1=0,m2=0,c=0;for(const t of T){const x=cx+t[0],y=cy+t[1];if(x<0||y<0||x>=rw||y>=rh)return-1;const v=Math.sqrt(rect[y*rw+x]);m1+=v;m2+=v*v;c+=v*(t[2]-tm);}const sd=Math.sqrt(Math.max(1e-9,m2-m1*m1/T.length));return c/(sd*ts);};
+  for(const c of L.cells)if(c.type==='anchor'){const cx=Math.round(c.x*q-.5),cy=Math.round(c.y*q-.5),R=Math.round(L.pitch*.42*q);let b=[-1,0,0];
+    const s1=Math.max(1,Math.round(q/2));for(let j=-R;j<=R;j+=s1)for(let i=-R;i<=R;i+=s1){const v=ncc(cx+i,cy+j);if(v>b[0])b=[v,i,j];}
+    const bi=b[1],bj=b[2];for(let j=-s1;j<=s1;j++)for(let i=-s1;i<=s1;i++){const v=ncc(cx+bi+i,cy+bj+j);if(v>b[0])b=[v,bi+i,bj+j];}
+    if(b[0]>.72)an.push({x:c.x,y:c.y,dx:b[1]/q,dy:b[2]/q,s:b[0]});}
+  const nA=L.cells.filter(c=>c.type==='anchor').length;if(an.length<nA*.4)throw new PhotoError('blur','Фото розмите або аркуш дуже зім’ятий: не видно контрольних міток.');
+  const disp=(x,y)=>{let W0=0,a=0,b=0;for(const k of an){const d=1/(((x-k.x)**2+(y-k.y)**2)+30)**1.5;W0+=d;a+=k.dx*d;b+=k.dy*d;}for(const[mx,my]of L.markers)W0+=1/(((x-mx)**2+(y-my)**2)+30)**1.5;return[a/W0,b/W0];};
+  const box=(cx,cy,bw,bh,trim)=>{const x0=Math.max(0,Math.round((cx-bw/2)*q)),x1=Math.min(rw,Math.max(x0+1,Math.round((cx+bw/2)*q))),y0=Math.max(0,Math.round((cy-bh/2)*q)),y1=Math.min(rh,Math.max(y0+1,Math.round((cy+bh/2)*q)));
+    const v=[];for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)v.push(rect[y*rw+x]);v.sort((a,b)=>a-b);const t=Math.floor(v.length*trim);let z=0;for(let i=t;i<v.length-t;i++)z+=v[i];return z/Math.max(1,v.length-2*t);};
+  const wh=new Float32Array(L.cols*L.rows),raw=new Float32Array(L.cols*L.rows),P=L.pitch,G=L.gap;
+  L.cells.forEach((c,i)=>{const[dx,dy]=disp(c.x,c.y),x=c.x+dx,y=c.y+dy;c._x=x;c._y=y;raw[i]=c.type==='anchor'?0:box(x,y,s*.5,s*.5,.15);
+    wh[i]=(box(x-P/2,y,G*.34,P*.5,.2)+box(x+P/2,y,G*.34,P*.5,.2)+box(x,y-P/2,P*.5,G*.34,.2)+box(x,y+P/2,P*.5,G*.34,.2))/4;});
+  const ws=new Float32Array(wh.length);for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++){const v=[];for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=c+i,b=r+j;if(a>=0&&b>=0&&a<L.cols&&b<L.rows)v.push(wh[b*L.cols+a]);}v.sort((a,b)=>a-b);
+    const med=v[v.length>>1];ws[r*L.cols+c]=(med+wh[r*L.cols+c])/2;}
+  /* перевірки якості */
+  const enc=y=>255*(y<=.0031308?12.92*y:1.055*Math.pow(y,1/2.4)-.055),sw=[...ws].sort((a,b)=>a-b),wMed=enc(sw[sw.length>>1]),wHi=enc(sw[Math.floor(sw.length*.95)]),wLo=enc(sw[Math.floor(sw.length*.05)]);
+  const oth=[0,0,0];let no=0;for(let i=0;i<L.cells.length;i+=7){const c=L.cells[i],[x,y]=apply(H,c._x-P/2,c._y),X=clamp(Math.round(x),0,W-1),Y=clamp(Math.round(y),0,Hh-1),o=(Y*W+X)*4;for(let k=0;k<3;k++)oth[k]+=LIN[D[o+k]];no++;}
+  const second=Math.max(...[0,1,2].filter(k=>k!==ch).map(k=>oth[k]))/Math.max(1e-6,oth[ch]);
+  if(wHi>=250)throw new PhotoError('clip','Фото пересвічене: білий колір «вигорів». Перезніміть темніше.');
+  if(wMed<55)throw new PhotoError('dark','Фото надто темне. Перезніміть світліше або підсуньте ліхтар ближче.');
+  const warn=[];if(second>.42)warn.push('Схоже, що світить не один колір або є стороннє світло.');
+  if(wLo/wHi<.5)warn.push('Світло дуже нерівне: краї значно темніші. Відсуньте ліхтар далі.');
+  if(an.reduce((z,k)=>z+k.s,0)/an.length<.86)warn.push('Фото трохи розмите.');
+  const Ls=[...raw].map((v,i)=>L.cells[i].type==='anchor'?null:+toL(v/ws[i]).toFixed(2));
+  const crops=demoBoxes(L).boxes.map(b=>{const n=Math.min(260,Math.round(b.s*q)),o=new Uint8ClampedArray(n*n*4),dd=disp(b.x+b.s/2,b.y+b.s/2),ref=sw[sw.length>>1];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const X=Math.floor((b.x+dd[0]+2+(i+.5)/n*(b.s-4))*q),Y=Math.floor((b.y+dd[1]+2+(j+.5)/n*(b.s-4))*q);
+    const v=(X>=0&&Y>=0&&X<rw&&Y<rh)?rect[Y*rw+X]/ref:0,k=(j*n+i)*4;for(let a=0;a<3;a++)o[k+a]=enc(Math.min(1,v)*TINT[ch][a]);o[k+3]=255;}return{kind:b.kind,n,data:o};});
+  return{lamp:ch,L:Ls,warn,white:Math.round(wMed),corners:pts,auto,anchors:an.length+'/'+nA,crops};
+}
+
+/* ---------- модель «колір у файлі → тон під ліхтарем» ---------- */
+const N=33,NN=N*N*N,idx=(r,g,b)=>(b*N+g)*N+r;
+function sampleGrid(G,n,rgb,out){const f=rgb.map(v=>clamp(v/255*(n-1),0,n-1)),i=f.map(v=>Math.min(n-2,Math.floor(v))),t=f.map((v,k)=>v-i[k]);out[0]=out[1]=out[2]=0;
+  for(let k=0;k<8;k++){const a=k&1,b=k>>1&1,c=k>>2&1,w=(a?t[0]:1-t[0])*(b?t[1]:1-t[1])*(c?t[2]:1-t[2]);if(!w)continue;const o=(((i[2]+c)*n+i[1]+b)*n+i[0]+a)*3;out[0]+=G[o]*w;out[1]+=G[o+1]*w;out[2]+=G[o+2]*w;}return out;}
+function buildModel(rounds){ // rounds: [{L:layout, M:[Lr,Lg,Lb]}]
+  const r1=rounds[0],n=r1.L.n,lat=new Float32Array(n**3*3),cnt=new Float32Array(n**3),dev=[];const lv=v=>Math.round(v/255*(n-1));
+  const by=new Map();r1.L.cells.forEach((c,i)=>{if(c.type!=='color')return;const k=(lv(c.rgb[2])*n+lv(c.rgb[1]))*n+lv(c.rgb[0]);if(!by.has(k))by.set(k,[]);by.get(k).push([0,1,2].map(a=>r1.M[a][i]));});
+  for(const[k,v]of by){cnt[k]=v.length;for(let a=0;a<3;a++){const m=v.reduce((s,t)=>s+t[a],0)/v.length;lat[k*3+a]=m;if(v.length>1)for(const t of v)dev.push((t[a]-m)**2*v.length/(v.length-1));}}
+  const G=new Float32Array(NN*3),t=[0,0,0];for(let b=0;b<N;b++)for(let g=0;g<N;g++)for(let r=0;r<N;r++){sampleGrid(lat,n,[r*255/(N-1),g*255/(N-1),b*255/(N-1)],t);G.set(t,idx(r,g,b)*3);}
+  const fab=[0,1,2].map(a=>{const v=r1.L.cells.map((c,i)=>c.type==='fabric'?r1.M[a][i]:null).filter(v=>v!==null).sort((x,y)=>x-y);return v[v.length>>1];});
+  let measured=null;
+  for(let k=1;k<rounds.length;k++){const R=rounds[k],al=[];
+    for(let a=0;a<3;a++){let sx=0,sy=0,sxx=0,sxy=0,m=0;R.L.cells.forEach((c,i)=>{if(!c.ctrl)return;const x=R.M[a][i],y=sampleGrid(lat,n,c.rgb,t)[a];sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;m++;});
+      const s=clamp((m*sxy-sx*sy)/Math.max(1e-6,m*sxx-sx*sx),.8,1.25);al.push([s,(sy-s*sx)/m]);}
+    const A=new Float32Array(NN*3),Wt=new Float32Array(NN),sg=Math.max(6,R.L.radius*.55),st=255/(N-1),rr=Math.ceil(2.6*sg/st);
+    R.L.cells.forEach((c,i)=>{if(c.type!=='color')return;sampleGrid(G,N,c.rgb,t);const e=[0,1,2].map(a=>al[a][0]*R.M[a][i]+al[a][1]-t[a]),p=c.rgb.map(v=>v/st);
+      for(let b=Math.max(0,Math.ceil(p[2]-rr));b<=Math.min(N-1,p[2]+rr);b++)for(let g=Math.max(0,Math.ceil(p[1]-rr));g<=Math.min(N-1,p[1]+rr);g++)for(let r=Math.max(0,Math.ceil(p[0]-rr));r<=Math.min(N-1,p[0]+rr);r++){
+        const d2=((r-p[0])**2+(g-p[1])**2+(b-p[2])**2)*st*st,w=Math.exp(-d2/(2*sg*sg)),o=idx(r,g,b);Wt[o]+=w;A[o*3]+=w*e[0];A[o*3+1]+=w*e[1];A[o*3+2]+=w*e[2];}});
+    for(let o=0;o<NN;o++)if(Wt[o]>0)for(let a=0;a<3;a++)G[o*3+a]+=A[o*3+a]/(Wt[o]+.6);
+    measured=CLS.map((_,c)=>[0,1,2].map(a=>{const v=[];R.L.cells.forEach((q,i)=>{if(q.cls===c)v.push(R.M[a][i]);});v.sort((x,y)=>x-y);return v.length%2?v[v.length>>1]:(v[v.length/2]+v[v.length/2-1])/2;}));}
+  return{G,fabric:fab,noise:dev.length?Math.sqrt(dev.reduce((a,b)=>a+b,0)/dev.length):0,measured};
+}
+const predict=(M,rgb)=>sampleGrid(M.G,N,rgb,[0,0,0]).slice();
+function stats(V){const lit=[0,1,2].map(a=>V.filter((_,i)=>CLS[i][a]).map(v=>v[a])),dk=[0,1,2].map(a=>V.filter((_,i)=>!CLS[i][a]).map(v=>v[a])),mx=Math.max,mn=Math.min;
+  const lamps=[0,1,2].map(a=>({lit:mx(...lit[a])-mn(...lit[a]),dark:mx(...dk[a])-mn(...dk[a]),gap:mn(...lit[a])-mx(...dk[a])}));
+  return{lamps,spread:mx(...lamps.map(l=>mx(l.lit,l.dark))),gap:mn(...lamps.map(l=>l.gap))};}
+/* w — ціна нерівності тонів; perLamp — окрема шкала для кожного ліхтаря */
+function optimize(M,w,perLamp){
+  const G=M.G,even=[];for(let b=0;b<N;b+=2)for(let g=0;g<N;g+=2)for(let r=0;r<N;r+=2)even.push(idx(r,g,b));const all=Int32Array.from({length:NN},(_,i)=>i),ev=Int32Array.from(even);
+  const best=(set,T)=>{let mxe=0,sm=0;const pick=[];for(const c of CLS){const t0=c[0]?T[0]:T[3],t1=c[1]?T[1]:T[4],t2=c[2]?T[2]:T[5];let b=1e9,bi=0;for(let k=0;k<set.length;k++){const o=set[k]*3;let e=Math.abs(G[o]-t0);if(e>=b)continue;const e1=Math.abs(G[o+1]-t1);if(e1>e)e=e1;if(e>=b)continue;const e2=Math.abs(G[o+2]-t2);if(e2>e)e=e2;if(e<b){b=e;bi=set[k];}}
+      if(b>mxe)mxe=b;sm+=b;pick.push(bi);}const gap=Math.min(T[0]-T[3],T[1]-T[4],T[2]-T[5])*.6+(T[0]-T[3]+T[1]-T[4]+T[2]-T[5])/3*.4;return{J:gap-w*(mxe+sm/16),pick,T};};
+  let B={J:-1e9};for(let h=24;h<=100;h+=4)for(let l=0;l<h-4;l+=4){const r=best(ev,[h,h,h,l,l,l]);if(r.J>B.J)B=r;}
+  let C={J:-1e9};const h0=B.T[0],l0=B.T[3];for(let h=h0-4;h<=h0+4;h+=1)for(let l=Math.max(0,l0-4);l<=l0+4;l+=1){const r=best(ev,[h,h,h,l,l,l]);if(r.J>C.J)C=r;}
+  if(perLamp){for(const st of[6,3,1.5]){let go=true,it=0;while(go&&it++<14){go=false;for(let k=0;k<6;k++)for(const s of[-st,st]){const T=C.T.slice();T[k]=clamp(T[k]+s,0,100);const r=best(ev,T);if(r.J>C.J+.01){C=r;go=true;}}}}}
+  const F=best(all,C.T),T=F.T,t=[0,0,0];
+  const pal=F.pick.map((o,ci)=>{let p=[(o%N)*255/(N-1),(Math.floor(o/N)%N)*255/(N-1),Math.floor(o/N/N)*255/(N-1)];const c=CLS[ci],tg=[0,1,2].map(a=>c[a]?T[a]:T[a+3]);
+    const E=q=>{sampleGrid(G,N,q,t);const d=[0,1,2].map(a=>Math.abs(t[a]-tg[a]));return Math.max(...d)+.15*(d[0]+d[1]+d[2]);};let e=E(p);
+    for(const s of[8,4,2,1]){let go=true,i=0;while(go&&i++<30){go=false;for(let a=0;a<3;a++)for(const z of[-s,s]){const q=p.slice();q[a]=clamp(q[a]+z,0,255);const v=E(q);if(v<e-1e-4){e=v;p=q;go=true;}}}}
+    return p.map(Math.round);});
+  const pred=pal.map(p=>predict(M,p));return{pal,pred,T,stats:stats(pred)};
+}
+/* таблиця перетворення: бажаний тон трьох картинок → колір для файлу */
+function buildLUT(M,opt,K=17){
+  const G=M.G,T=opt.T,lut=new Float32Array(K**3*3),st=255/(N-1),blend=(u)=>{const o=[0,0,0];CLS.forEach((c,i)=>{let w=1;for(let a=0;a<3;a++)w*=c[a]?u[a]:1-u[a];for(let a=0;a<3;a++)o[a]+=w*opt.pal[i][a];});return o;};
+  for(let b=0;b<K;b++)for(let g=0;g<K;g++)for(let r=0;r<K;r++){const u=[r/(K-1),g/(K-1),b/(K-1)],o=((b*K+g)*K+r)*3,rf=blend(u);if(u.every(v=>v===0||v===1)){lut.set(rf,o);continue;}
+    const t0=T[3]+u[0]*(T[0]-T[3]),t1=T[4]+u[1]*(T[1]-T[4]),t2=T[5]+u[2]*(T[2]-T[5]);let bs=1e9,bi=0;
+    for(let k=0,B=0;B<N;B++){const dB=(B*st-rf[2])**2*.004;for(let Q=0;Q<N;Q++){const dQ=dB+(Q*st-rf[1])**2*.004;if(dQ>=bs){k+=N*3;continue;}for(let R=0;R<N;R++,k+=3){const a=G[k]-t0,c=G[k+1]-t1,d=G[k+2]-t2,e=a*a+c*c+d*d+dQ+(R*st-rf[0])**2*.004;if(e<bs){bs=e;bi=k/3;}}}}
+    lut[o]=(bi%N)*st;lut[o+1]=(Math.floor(bi/N)%N)*st;lut[o+2]=Math.floor(bi/N/N)*st;}
+  /* легке згладжування, вершини не чіпаємо */
+  const S=lut.slice();for(let b=0;b<K;b++)for(let g=0;g<K;g++)for(let r=0;r<K;r++){if([r,g,b].every(v=>v===0||v===K-1))continue;let n=0,z=[0,0,0];for(const[d,e,f]of[[0,0,0],[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const x=r+d,y=g+e,q=b+f;if(x<0||y<0||q<0||x>=K||y>=K||q>=K)continue;const o=((q*K+y)*K+x)*3;for(let a=0;a<3;a++)z[a]+=S[o+a];n++;}const o=((b*K+g)*K+r)*3;for(let a=0;a<3;a++)lut[o+a]=z[a]/n;}
+  return{lut,K};
+}
+function applyLUT(D,L,dropBlack){const t=[0,0,0],rgb=[0,0,0],cache=new Map();for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const k=D[i]<<16|D[i+1]<<8|D[i+2];
+    if(dropBlack&&D[i]<=dropBlack&&D[i+1]<=dropBlack&&D[i+2]<=dropBlack){D[i+3]=0;continue;}
+    let v=cache.get(k);if(v===undefined){rgb[0]=D[i];rgb[1]=D[i+1];rgb[2]=D[i+2];sampleGrid(L.lut,L.K,rgb,t);v=Math.round(t[0])<<16|Math.round(t[1])<<8|Math.round(t[2]);if(cache.size<4e5)cache.set(k,v);}
+    D[i]=v>>16;D[i+1]=v>>8&255;D[i+2]=v&255;}}
+
+/* ---------- PNG з правильним фізичним розміром ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^c>>>1:c>>>1;t[n]=c>>>0;}return t;})();
+async function pngDPI(blob,dpi){const b=new Uint8Array(await blob.arrayBuffer()),c=new Uint8Array(21),v=new DataView(c.buffer),ppm=Math.round(dpi/.0254);v.setUint32(0,9);c.set([112,72,89,115],4);v.setUint32(8,ppm);v.setUint32(12,ppm);c[16]=1;let r=0xFFFFFFFF;for(let i=4;i<17;i++)r=CRC[(r^c[i])&255]^r>>>8;v.setUint32(17,(r^0xFFFFFFFF)>>>0);
+  return new Blob([b.slice(0,33),c,b.slice(33)],{type:'image/png'});}
+return{TINT,layout,drawSheet,drawDemo,demoBits,clsOf,measure,buildModel,optimize,predict,stats,buildLUT,applyLUT,pngDPI,CLS,CLSNAME,RAW8,toL,fromL,LIN,clamp,homography,apply,rng,PhotoError};
+})();
+
+/* ===== Навчальний режим: змодельований друк і зйомка ===== */
+const Sim=(()=>{
+const {rng,homography,apply,LIN}=Core;
+/* пропускання фарб C, M, Y, K під трьома ліхтарями — умовні, не виміряні числа */
+const INK=[[.07,.52,.74],[.78,.10,.44],[.95,.80,.10],[.045,.04,.04]];
+const RESP=[[1,.07,.04],[.13,1,.17],[.04,.27,1]];
+function paper(rgb){let c=1-rgb[0]/255,m=1-rgb[1]/255,y=1-rgb[2]/255;const k=Math.min(c,m,y)**2.2*.85;c-=k*.75;m-=k*.75;y-=k*.75;
+  const a=[c,m,y,k].map(v=>{v=Math.max(0,Math.min(1,v));return v+.55*v*(1-v);}),o=[0,0,0];
+  for(let i=0;i<16;i++){let w=1;const R=[.97,.97,.95];for(let j=0;j<4;j++){if(i>>j&1){w*=a[j];for(let l=0;l<3;l++)R[l]*=INK[j][l];}else w*=1-a[j];}if(w)for(let l=0;l<3;l++)o[l]+=w*Math.pow(R[l]+.012,.5);}
+  return o.map(v=>v*v);}
+function photo(L,lamp,o={}){
+  const q=6,cv=document.createElement('canvas');cv.width=Math.round(L.W*q);cv.height=Math.round(L.H*q);const g=cv.getContext('2d',{willReadFrequently:true});Core.drawSheet(g,L,q);
+  const S=g.getImageData(0,0,cv.width,cv.height),sw=cv.width,sh=cv.height,refl=new Float32Array(sw*sh),memo=new Map(),fab=(o.fabric||[.02,.02,.025])[lamp];
+  for(let i=0;i<refl.length;i++){const p=i*4;if(S.data[p+3]<128){refl[i]=fab;continue;}const k=S.data[p]<<16|S.data[p+1]<<8|S.data[p+2];let v=memo.get(k);if(v===undefined){v=paper([S.data[p],S.data[p+1],S.data[p+2]])[lamp];memo.set(k,v);}refl[i]=v;}
+  if(o.pn){const Z=rng(L.round*31+7);for(const c of L.cells){if(c.type!=='color')continue;const f=1+(Z()+Z()-1)*o.pn;const s=L.s;for(let y=Math.floor((c.y-s/2)*q);y<(c.y+s/2)*q;y++)for(let x=Math.floor((c.x-s/2)*q);x<(c.x+s/2)*q;x++)refl[y*sw+x]*=f;}}
+  const R=rng((o.seed||1)*97+lamp*13+L.round*1009),ls=L.W>L.H,w=o.w||(ls?3200:2400),h=o.h||(ls?2400:3200),out=new ImageData(w,h),D=out.data;
+  const f=o.fill||.9,sc=Math.min(w*f/L.W,h*f/L.H),jx=()=>(R()-.5)*(o.persp??.05)*Math.min(w,h),cx=w/2,cy=h/2,th=(o.rot||0)*Math.PI/180+(R()-.5)*.05;
+  const pt=(x,y)=>{const a=(x-L.W/2)*sc,b=(y-L.H/2)*sc;return[cx+a*Math.cos(th)-b*Math.sin(th)+jx(),cy+a*Math.sin(th)+b*Math.cos(th)+jx()];};
+  const C=[[0,0],[L.W,0],[L.W,L.H],[0,L.H]],H=homography(C.map(([x,y])=>pt(x,y)),C),lx=w*(.2+.6*R()),ly=h*(.2+.6*R()),ex=o.exp||.62,kk=o.lens??.006,wv=o.wave??.7;
+  const nz=new Float32Array(4096);for(let i=0;i<4096;i++)nz[i]=(R()+R()+R()+R()-2)*1.0;const enc=y=>255*(y<=.0031308?12.92*y:1.055*Math.pow(y,1/2.4)-.055),EN=new Float32Array(2049);for(let i=0;i<2049;i++)EN[i]=enc(i/2048);
+  for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p+=4){const nx=(x-cx)/cx,ny=(y-cy)/cy,r2=nx*nx+ny*ny,X=x+(x-cx)*kk*r2,Y=y+(y-cy)*kk*r2,z=H[6]*X+H[7]*Y+1;
+    let u=(H[0]*X+H[1]*Y+H[2])/z,v=(H[3]*X+H[4]*Y+H[5])/z;u+=wv*Math.sin(v/47);v+=wv*Math.sin(u/39);let s=.012;const a=Math.floor(u*q-.5),b=Math.floor(v*q-.5);
+    if(a>=0&&b>=0&&a<sw-1&&b<sh-1){const fx=u*q-.5-a,fy=v*q-.5-b,i=b*sw+a;s=(refl[i]*(1-fx)+refl[i+1]*fx)*(1-fy)+(refl[i+sw]*(1-fx)+refl[i+sw+1]*fx)*fy;}
+    const il=1/(1+1.1*((x-lx)**2+(y-ly)**2)/(w*w)),e=(s*il+.006)*ex;
+    for(let c=0;c<3;c++){let t=e*RESP[lamp][c];t=t*1.18/(1+.18*t);let q8=EN[Math.min(2048,Math.max(0,Math.round(t*2048)))]+nz[(p/4*7+c*1299+((R()*4096)|0))&4095]*1.5;D[p+c]=q8;}D[p+3]=255;}
+  if(o.tm){const c1=document.createElement('canvas'),n=48;c1.width=n;c1.height=Math.round(n*h/w);const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').putImageData(out,0,0);const g1=c1.getContext('2d');g1.imageSmoothingQuality='high';g1.filter='blur(3px)';g1.drawImage(t,0,0,c1.width,c1.height);const u=document.createElement('canvas');u.width=w;u.height=h;const gu=u.getContext('2d');gu.drawImage(c1,0,0,w,h);const B=gu.getImageData(0,0,w,h).data;for(let i=0;i<D.length;i+=4)for(let k=0;k<3;k++)D[i+k]=Math.min(255,D[i+k]*(1+o.tm*(90-B[i+lamp])/90));}
+return out;}
+return{photo,paper};
+})();
+
+/* ===== Інтерфейс ===== */
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],{CLS,CLSNAME,RAW8,clamp,toL,fromL}=Core;
+const LAMP=[{n:'Червоний',l:'червоним',c:'var(--r)',k:[1,.13,.10]},{n:'Зелений',l:'зеленим',c:'var(--g)',k:[.12,1,.22]},{n:'Синій',l:'синім',c:'var(--b)',k:[.16,.27,1]}];
+const f1=v=>v.toFixed(1).replace('.',','),RAD=[0,0,26,13,8];
+const fresh=()=>({v:1,id:1+Math.floor(Math.random()*254),p:{W:297,H:420,pitch:12,gap:3,dpi:200},size:'297x420',w:5,perLamp:false,sim:false,rounds:[{round:1,M:[null,null,null]}]});
+let P=fresh(),L=null,R=null,tab='sheet',view='new',shots=[null,null,null],pend=null,art=null,artMode='rgb',artView='new',layers=[null,null,null],LUT=null;
+const cur=()=>P.rounds[P.rounds.length-1];
+const lay=r=>Core.layout({...P.p,id:P.id,round:r.round,centers:r.centers,radius:r.radius,n:r.n});
+const full=r=>r.M.every(Boolean);
+function store(){try{localStorage.setItem('sci-print',JSON.stringify(P));}catch(e){}}
+function valid(o){return o&&o.v===1&&o.p&&o.p.W>0&&Array.isArray(o.rounds)&&o.rounds.length&&o.rounds.every(r=>Array.isArray(r.M)&&r.M.length===3);}
+try{const s=JSON.parse(localStorage.getItem('sci-print'));if(valid(s))P=s;}catch(e){}
+const busy=async(t,fn)=>{const b=$('#busy');b.textContent=t;b.hidden=false;await new Promise(r=>setTimeout(r,40));try{return await fn();}finally{b.hidden=true;}};
+const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);};
+const toBlob=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('Браузер не зміг створити файл. Зменште розмір.')),'image/png'));
+const enc=y=>255*(y<=.0031308?12.92*y:1.055*Math.pow(y,1/2.4)-.055);
+const TONE=LAMP.map(l=>{const t=[];for(let i=0;i<=1000;i++){const y=fromL(i/10);t.push(l.k.map(k=>Math.round(enc(Math.min(1,y*k)))));}return t;});
+const tone=(a,v)=>TONE[a][clamp(Math.round(v*10),0,1000)];
+
+function go(t){tab=t;$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.pane').forEach(p=>p.hidden=p.id!=='p-'+t);
+  if(t==='sheet')drawSheet();if(t==='photo')drawPhotos();if(t==='res')drawRes();if(t==='art')drawArt();$('#simNote').hidden=!P.sim||t==='help';scrollTo(0,0);}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+
+/* ---------- 1. аркуш ---------- */
+function drawSheet(){const r=cur(),first=r.round===1,used=r.M.some(Boolean);
+  $('#shTitle').textContent=first?'Перший аркуш':`Аркуш ${r.round}`;
+  $('#shText').textContent=first?'Сотні відтінків по всьому діапазону. За ним програма дізнається, як поводяться фарби саме вашого принтера.':'Точніші відтінки навколо восьми знайдених кольорів. Унизу картинка до підбору й після, щоб порівняти оком.';
+  $('#shSet').hidden=!first;$('#radF').hidden=first;$$('#shSet input,#shSet select,#rad').forEach(e=>e.disabled=used);
+  const p=P.p;$('#size').value=P.size;$('#own').hidden=P.size!=='own';if(P.size==='own'){$('#ow').value=p.W/10;$('#oh').value=p.H/10;}
+  $('#pitch').value=p.pitch;$('#oPitch').textContent=`${f1(p.pitch-p.gap)} мм`;$('#gap').value=p.gap;$('#oGap').textContent=`${f1(p.gap)} мм`;$('#dpi').value=p.dpi;$('#oDpi').textContent=p.dpi;
+  if(!first){$('#rad').value=r.radius;$('#oRad').textContent=`±${r.radius}`;}
+  L=lay(r);const nc=L.cells.filter(c=>c.type==='color').length,few=L.cols<8||L.rows<8||L.n<4;$('#shErr').hidden=!few;$('#bSheet').disabled=few;if(few)$('#shErr').textContent='На такому аркуші замало місця. Збільште аркуш або зменште квадрати.';
+  $('#shInfo').textContent=`${nc} кольорових квадратів. Номер аркуша: ${P.id}.`+(used?' Фото вже виміряні, тому налаштування закриті.':'');
+  const q=Math.min(3,1500/Math.max(p.W,p.H)),c=$('#cSheet');c.width=Math.round(p.W*q);c.height=Math.round(p.H*q);Core.drawSheet(c.getContext('2d'),L,q);}
+const setP=()=>{const p=P.p;P.size=$('#size').value;if(P.size==='own'){p.W=clamp(+$('#ow').value||30,18,100)*10;p.H=clamp(+$('#oh').value||40,25,120)*10;}else[p.W,p.H]=P.size.split('x').map(Number);
+  p.pitch=+$('#pitch').value;p.gap=Math.min(+$('#gap').value,p.pitch-5);p.dpi=+$('#dpi').value;if(cur().round>1)cur().radius=+$('#rad').value;store();drawSheet();};
+$('#size').onchange=()=>{if($('#size').value==='own'){$('#ow').value=P.p.W/10;$('#oh').value=P.p.H/10;}setP();};['ow','oh'].forEach(i=>$('#'+i).onchange=setP);['pitch','gap','dpi','rad'].forEach(i=>$('#'+i).oninput=setP);
+$('#bSheet').onclick=()=>busy('Готую аркуш…',async()=>{const q=P.p.dpi/25.4,c=document.createElement('canvas');c.width=Math.round(P.p.W*q);c.height=Math.round(P.p.H*q);
+  try{Core.drawSheet(c.getContext('2d'),L,q);save(await Core.pngDPI(await toBlob(c),P.p.dpi),`SCI-arkush-${cur().round}-N${P.id}.png`);}catch(e){$('#shErr').hidden=false;$('#shErr').textContent=e.message;}});
+
+/* ---------- 2. фото ---------- */
+async function readImg(file,max){let b;try{b=await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){throw new Core.PhotoError('file',/hei[cf]$/i.test(file.name)?'Цей браузер не відкриває HEIC. На iPhone виберіть Параметри → Камера → Формати → «Найсумісніший» і перезніміть, або відкрийте програму на самому iPhone.':'Не вдалося відкрити файл як фото.');}
+  const s=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);let g;try{g=c.getContext('2d',{colorSpace:'display-p3',willReadFrequently:true});}catch(e){}g=g||c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(b,0,0,c.width,c.height);b.close&&b.close();
+  let im;try{im=g.getImageData(0,0,c.width,c.height,{colorSpace:'display-p3'});}catch(e){im=g.getImageData(0,0,c.width,c.height);}return im;}
+function thumb(im,m){const s=Math.min(1,520/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const o=c.getContext('2d'),t=o.createImageData(c.width,c.height);
+  for(let y=0,k=0;y<c.height;y++)for(let x=0;x<c.width;x++,k+=4){const i=(Math.floor(y/s)*im.width+Math.floor(x/s))*4;t.data[k]=im.data[i];t.data[k+1]=im.data[i+1];t.data[k+2]=im.data[i+2];t.data[k+3]=255;}o.putImageData(t,0,0);
+  if(m){o.strokeStyle='#fff';o.lineWidth=2;o.beginPath();m.corners.forEach(([x,y],i)=>o[i?'lineTo':'moveTo'](x*s,y*s));o.closePath();o.stroke();}return c;}
+function accept(im,name,corners){L=lay(cur());const m=Core.measure(im,L,corners);const r=cur(),old=r.M[m.lamp];r.n=L.n;r.M[m.lamp]=m.L;shots[m.lamp]={th:thumb(im,m),m,name};R=null;LUT=null;store();return old?`Фото під ${LAMP[m.lamp].l} ліхтарем замінено новим.`:'';}
+function phMsg(kind,title,text,im,name){const d=document.createElement('div');d.className='note '+kind;const p=document.createElement('p'),b=document.createElement('b');b.textContent=title+' ';p.append(b,text);d.append(p);
+  if(im){const u=document.createElement('button');u.textContent='Вказати мітки вручну';u.onclick=()=>corner(im,name,d);d.append(u);}$('#phErr').append(d);}
+async function addFiles(files){$('#phErr').textContent='';let i=0;for(const f of files){i++;await busy(files.length>1?`Вимірюю фото ${i} з ${files.length}…`:'Вимірюю фото…',async()=>{let im=null;try{im=await readImg(f,4600);if(P.sim){P.sim=false;P.rounds=[{round:1,M:[null,null,null]}];shots=[null,null,null];R=LUT=null;store();}const n=accept(im,f.name);if(n)phMsg('warn',f.name+':',n);}
+    catch(e){phMsg('bad',f.name+':',e.message||'Не вдалося виміряти.',e.code==='markers'?im:null,f.name);}});}drawPhotos();}
+$('#fPhoto').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addFiles(f);};
+$$('.drop').forEach(d=>{d.ondragover=e=>{e.preventDefault();d.classList.add('over');};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const f=[...e.dataTransfer.files].filter(f=>/^image|hei[cf]$/i.test(f.type||f.name));if(!f.length)return;if(d.id==='drop')addFiles(f);else{const i=d.querySelector('input');i.dataset.l!==undefined?addLayer(+i.dataset.l,f[0]):addArt(f[0]);}};});
+function drawPhotos(){const r=cur();$('#phTitle').textContent=`Фото аркуша ${r.round}, № ${P.id}`;const box=$('#phLamps');box.textContent='';
+  LAMP.forEach((l,a)=>{const d=document.createElement('div');d.className='lamp';d.style.setProperty('--c',l.c);d.innerHTML=`<h3><i></i>${l.n} ліхтар</h3>`;const s=shots[a];
+    if(r.M[a]){if(s)d.append(s.th);const t=document.createElement('p');t.className='sm';t.style.margin='10px 0 0';t.textContent=s?`Виміряно. Контрольні мітки: ${s.m.anchors}.`:'Виміряно раніше.';d.append(t);if(s)s.m.warn.forEach(w=>{const n=document.createElement('p');n.className='sm';n.style.cssText='color:#FFD98A;margin:6px 0 0';n.textContent=w;d.append(n);});}
+    else{const e=document.createElement('div');e.className='empty';e.textContent='Фото ще немає';d.append(e);}box.append(d);});
+  $('#bRes').disabled=!full(r);$('#simNote').hidden=!P.sim;}
+$('#bRes').onclick=()=>go('res');
+$('#bSim').onclick=()=>{const real=P.rounds.some(r=>r.M.some(Boolean))&&!P.sim;$('#phErr').textContent='';if(real){phMsg('warn','Тут уже є справжні виміри.','Збережіть проєкт і натисніть «Почати спочатку», щоб спробувати навчальний режим.');return;}
+  busy('Моделюю друк і три фото…',async()=>{L=lay(cur());P.sim=true;for(let a=0;a<3;a++){accept(Sim.photo(L,a,{seed:P.id}),'навчальне');await new Promise(r=>setTimeout(r,20));}drawPhotos();});};
+/* ручні кути */
+function corner(im,name,note){const c=$('#cCorner'),s=Math.min(1,1100/Math.max(im.width,im.height)),bg=thumbN(im,s);c.width=bg.width;c.height=bg.height;pend={im,name,s,bg,note,pts:[[.12,.1],[.88,.1],[.88,.9],[.12,.9]].map(([x,y])=>[x*c.width,y*c.height]),d:-1};$('#cornerBox').hidden=false;paintC();$('#cornerBox').scrollIntoView({block:'start'});}
+function thumbN(im,s){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').putImageData(im,0,0);const o=document.createElement('canvas');o.width=Math.round(im.width*s);o.height=Math.round(im.height*s);o.getContext('2d').drawImage(c,0,0,o.width,o.height);return o;}
+function paintC(){const c=$('#cCorner'),g=c.getContext('2d'),p=pend;g.drawImage(p.bg,0,0);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();p.pts.forEach((q,i)=>g[i?'lineTo':'moveTo'](...q));g.closePath();g.stroke();
+  p.pts.forEach(q=>{g.beginPath();g.arc(...q,16,0,7);g.strokeStyle='#000';g.lineWidth=6;g.stroke();g.strokeStyle='#FFD900';g.lineWidth=3;g.stroke();g.fillStyle='#FFD900';g.fillRect(q[0]-1.5,q[1]-1.5,3,3);});
+  if(p.d>=0){const q=p.pts[p.d],z=4,r=80,lx=q[0]<c.width/2?c.width-2*r-10:10;g.save();g.beginPath();g.rect(lx,10,2*r,2*r);g.clip();g.drawImage(p.bg,q[0]-r/z,q[1]-r/z,2*r/z,2*r/z,lx,10,2*r,2*r);g.restore();g.strokeStyle='#FFD900';g.lineWidth=2;g.strokeRect(lx,10,2*r,2*r);g.beginPath();g.moveTo(lx+r,10);g.lineTo(lx+r,10+2*r);g.moveTo(lx,10+r);g.lineTo(lx+2*r,10+r);g.stroke();}}
+{const c=$('#cCorner'),at=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height];};
+ c.onpointerdown=e=>{const q=at(e),d=pend.pts.map(p=>Math.hypot(p[0]-q[0],p[1]-q[1]));pend.d=d.indexOf(Math.min(...d));pend.pts[pend.d]=q;c.setPointerCapture(e.pointerId);paintC();};c.onpointermove=e=>{if(pend&&pend.d>=0){pend.pts[pend.d]=at(e);paintC();}};c.onpointerup=c.onpointercancel=()=>{if(pend){pend.d=-1;paintC();}};}
+$('#bCornerX').onclick=()=>{$('#cornerBox').hidden=true;pend=null;};
+$('#bCorner').onclick=()=>busy('Вимірюю фото…',async()=>{const p=pend;try{accept(p.im,p.name,p.pts.map(q=>[q[0]/p.s,q[1]/p.s]));p.note.remove();$('#cornerBox').hidden=true;pend=null;drawPhotos();}catch(e){phMsg('bad',p.name+':',e.message);$('#phErr').scrollIntoView();}});
+
+/* ---------- 3. результат ---------- */
+const done=()=>P.rounds.filter(full);
+function calc(){if(R)return R;const d=done();if(!d.length)return null;const rs=d.map(r=>({L:lay(r),M:r.M}));const model=Core.buildModel(rs),opt=Core.optimize(model,P.w,P.perLamp);R={model,opt,n:d.length,raw:RAW8.map(c=>Core.predict(model,c)),hist:rs.map((r,i)=>i?Core.stats(Core.buildModel(rs.slice(0,i+1)).measured):null)};LUT=null;return R;}
+function drawRes(){const has=done().length>0;$('#resNone').hidden=has;$('#resBody').hidden=!has;if(!has)return;const go2=()=>{const r=calc(),s=r.opt.stats,rs=Core.stats(r.raw),m=r.model.measured&&r.hist[r.hist.length-1];
+  const good=m&&m.spread<=3,weak=s.gap<18;
+  $('#vHead').textContent=good?'Готово':m?`Аркуш ${r.n} виміряно`:'Перший прогноз';
+  let t=m?`На аркуші ${r.n} кольори, що мають зливатися, відрізняються щонайбільше на ${f1(m.spread)}. `+(good?'Оку це майже непомітно, палітру можна використовувати.':m.spread<=6?'Межі ще трохи видно. Наступний аркуш має зробити їх слабшими.':'Межі добре видно. Потрібен ще один аркуш.')
+    :`Зі звичайними кольорами різниця тонів ${f1(rs.spread)}. З підібраними очікується близько ${f1(s.spread)}. Це треба підтвердити другим аркушем.`;
+  if(weak)t+=` Контраст слабкий (${f1(s.gap)}): ці фарби погано розділяють картинки. Спробуйте посунути повзунок у бік контрасту або інші фарби.`;
+  if(r.model.noise>2.5)t+=` Однакові квадрати вийшли різними (розкид ${f1(r.model.noise)}). Перевірте рівність світла, складки й стабільність друку.`;
+  $('#vText').textContent=t;$('#bNext').textContent=`Створити аркуш ${P.rounds.length+(full(cur())?1:0)}`;$('#bNext').className=good?'':'main';$('#bToArt').className=good?'main':'';
+  $$('#segView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  const V=view==='raw'?r.raw:r.opt.pred,S=Core.stats(V),box=$('#resLamps');box.textContent='';
+  LAMP.forEach((l,a)=>{const d=document.createElement('div');d.className='lamp';d.style.setProperty('--c',l.c);const row=on=>CLS.map((c,i)=>c[a]===on?`<span title="${CLSNAME[i]}" style="background:rgb(${tone(a,V[i][a])})"></span>`:'').join('');
+    d.innerHTML=`<h3><i></i>${l.n} ліхтар</h3><div class="sm num">Світлі, різниця ${f1(S.lamps[a].lit)}</div><div class="sw">${row(1)}</div><div class="sm num">Темні, різниця ${f1(S.lamps[a].dark)}</div><div class="sw">${row(0)}</div>`;
+    const c=document.createElement('canvas');c.width=c.height=340;Core.drawDemo(c.getContext('2d'),0,0,340,V.map(v=>tone(a,v[a])));d.append(c);const p=document.createElement('p');p.className='sm mut num';p.style.margin='8px 0 0';p.textContent=`Прогноз. Контраст ${f1(S.lamps[a].gap)}`;d.append(p);
+    const sh=shots[a],cr=full(cur())&&sh&&sh.m.crops.find(k=>k.kind===(view==='raw'?'raw':'new'));if(cr){const k=document.createElement('canvas');k.width=k.height=cr.n;k.getContext('2d').putImageData(new ImageData(cr.data,cr.n,cr.n),0,0);k.style.marginTop='12px';const q=document.createElement('p');q.className='sm mut';q.style.margin='8px 0 0';q.textContent='З фото аркуша';d.append(k,q);}
+    box.append(d);});
+  $('#w').value=P.w;$('#oW').textContent=f1(P.w);$('#perLamp').checked=P.perLamp;
+  $('#pal').innerHTML=r.opt.pal.map((c,i)=>`<div><span style="background:rgb(${c})"></span>${CLSNAME[i]}<br><b class="num">${c.join(' ')}</b></div>`).join('');
+  const T=r.opt.T,df=[0,1,2].map(a=>r.model.fabric[a]-T[a+3]),mx=df.reduce((x,y)=>Math.abs(y)>Math.abs(x)?y:x);$('#fabNote').innerHTML=`<div class="note"><p>${Math.abs(mx)<=4?'Тканина збігається з темним рівнем. Чорний фон можна не друкувати.':`Тканина ${mx<0?'темніша':'світліша'} за темний рівень на ${f1(Math.abs(mx))}. Щоб темні фарби не виділялися на ній, фон принта треба друкувати.`}</p></div>`;
+  $('#hist').innerHTML=`<tr><td>Звичайні кольори</td><td>${f1(rs.spread)}</td><td>${f1(rs.gap)}</td><td>виміряно на аркуші 1</td></tr>`+r.hist.map((h,i)=>h?`<tr><td>Аркуш ${i+1}</td><td>${f1(h.spread)}</td><td>${f1(h.gap)}</td><td>виміряно</td></tr>`:'').join('')+`<tr><td>Нова палітра</td><td>${f1(s.spread)}</td><td>${f1(s.gap)}</td><td>прогноз</td></tr>`;};
+  R?go2():busy('Підбираю кольори…',async()=>go2());}
+$$('#segView button').forEach(b=>b.onclick=()=>{view=b.dataset.v;drawRes();});
+$('#w').oninput=()=>{P.w=+$('#w').value;$('#oW').textContent=f1(P.w);};$('#w').onchange=()=>{R=null;store();const y=scrollY;busy('Підбираю кольори…',async()=>{calc();drawRes();scrollTo(0,y);});};
+$('#perLamp').onchange=e=>{P.perLamp=e.target.checked;R=null;store();busy('Підбираю кольори…',async()=>{calc();drawRes();});};
+$('#bNext').onclick=()=>{const r=calc();if(!full(cur()))P.rounds.pop();const k=P.rounds.length+1;P.rounds.push({round:Math.min(15,k),centers:r.opt.pal,radius:RAD[k]||8,n:P.rounds[0].n,M:[null,null,null]});shots=[null,null,null];$('#phErr').textContent='';store();go('sheet');};
+$('#bToArt').onclick=()=>go('art');
+
+/* ---------- 4. принт ---------- */
+async function loadCv(file){const b=await createImageBitmap(file,{imageOrientation:'from-image'}),c=document.createElement('canvas');c.width=b.width;c.height=b.height;c.getContext('2d',{willReadFrequently:true}).drawImage(b,0,0);return c;}
+const artErr=()=>{$('#nArt').textContent='Не вдалося відкрити файл. Спробуйте PNG або JPEG.';};
+async function addArt(f){try{art=await busy('Відкриваю…',()=>loadCv(f));$('#nArt').textContent=`${f.name}, ${art.width} × ${art.height}`;drawArt();}catch(e){artErr();}}
+async function addLayer(i,f){const sp=$(`#inLay input[data-l="${i}"]`).parentNode.querySelector('span');try{layers[i]=await busy('Відкриваю…',()=>loadCv(f));sp.textContent=f.name;}catch(e){sp.textContent='Не вдалося відкрити файл';return;}
+  if(layers.every(Boolean)){const w=layers[0].width,h=layers[0].height;art=document.createElement('canvas');art.width=w;art.height=h;const g=art.getContext('2d',{willReadFrequently:true}),o=g.createImageData(w,h);layers.forEach((c,a)=>{const t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,w,h);x.drawImage(c,0,0,w,h);const d=x.getImageData(0,0,w,h).data;for(let k=0;k<d.length;k+=4){o.data[k+a]=.299*d[k]+.587*d[k+1]+.114*d[k+2];o.data[k+3]=255;}});g.putImageData(o,0,0);drawArt();}}
+$('#fArt').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addArt(f);};$$('#inLay input').forEach(i=>i.onchange=()=>{const f=i.files[0];i.value='';if(f)addLayer(+i.dataset.l,f);});
+function sharpen(D){const k=+$('#sharp').value;if(k===1)return;const t=new Uint8ClampedArray(256);for(let i=0;i<256;i++)t[i]=(i-127.5)*k+127.5;for(let i=0;i<D.length;i+=4){D[i]=t[D[i]];D[i+1]=t[D[i+1]];D[i+2]=t[D[i+2]];}}
+const cutoff=()=>$('#noBlack').checked?+$('#nb').value:0;
+function lutGet(){const r=calc();if(!LUT)LUT=Core.buildLUT(r.model,r.opt);return LUT;}
+function drawArt(){const has=done().length>0;$('#artNone').hidden=has;$('#artBody').hidden=!has;if(!has)return;$$('#segArt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===artMode));$('#inRgb').hidden=artMode!=='rgb';$('#inLay').hidden=artMode!=='lay';$$('#segBA button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===artView));
+  $('#artWork').hidden=!art;if(!art)return;$('#oSharp').textContent=f1(+$('#sharp').value);$('#oNb').textContent=$('#nb').value;$('#nbF').hidden=!$('#noBlack').checked;
+  const paint=()=>{const r=calc(),s=Math.min(1,460/Math.max(art.width,art.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(art.width*s));c.height=Math.max(1,Math.round(art.height*s));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(art,0,0,c.width,c.height);const im=g.getImageData(0,0,c.width,c.height),D=im.data;
+    if(artView==='new'){sharpen(D);Core.applyLUT(D,lutGet(),cutoff());}else if(cutoff())for(let i=0;i<D.length;i+=4)if(Math.max(D[i],D[i+1],D[i+2])<=cutoff())D[i+3]=0;
+    const fb=r.model.fabric,avg=enc(fromL((fb[0]+fb[1]+fb[2])/3)),V=$('#views');V.textContent='';
+    ['Денне світло','Червоний ліхтар','Зелений ліхтар','Синій ліхтар'].forEach((n,k)=>{const f=document.createElement('figure'),o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d'),t=x.createImageData(c.width,c.height),q=[0,0,0];
+      for(let i=0;i<D.length;i+=4){const al=D[i+3]/255;let v;if(k===0)v=[0,1,2].map(a=>D[i+a]*al+avg*(1-al));else{q[0]=D[i];q[1]=D[i+1];q[2]=D[i+2];const a=k-1;v=tone(a,al<.01?fb[a]:Core.predict(r.model,q)[a]*al+fb[a]*(1-al));}t.data[i]=v[0];t.data[i+1]=v[1];t.data[i+2]=v[2];t.data[i+3]=255;}
+      x.putImageData(t,0,0);const h=document.createElement('figcaption');h.textContent=n;f.append(o,h);V.append(f);});
+    const mx=Math.max(...[0,1,2].map(a=>Math.abs(fb[a]-r.opt.T[a+3])));$('#nbNote').innerHTML=$('#noBlack').checked&&mx>4?`<div class="note warn"><p>Тканина відрізняється від темного рівня на ${f1(mx)}. Темні фарби можуть бути видні на ній як плями.</p></div>`:'';};
+  if(R&&LUT)paint();else busy('Рахую кольори принта…',async()=>{lutGet();paint();});}
+$$('#segArt button').forEach(b=>b.onclick=()=>{artMode=b.dataset.m;drawArt();});$$('#segBA button').forEach(b=>b.onclick=()=>{artView=b.dataset.v;drawArt();});['sharp','noBlack','nb'].forEach(i=>$('#'+i).oninput=drawArt);
+$('#bArt').onclick=()=>busy('Готую файл для друку…',async()=>{const c=document.createElement('canvas');c.width=art.width;c.height=art.height;const g=c.getContext('2d');g.drawImage(art,0,0);const im=g.getImageData(0,0,c.width,c.height);sharpen(im.data);Core.applyLUT(im.data,lutGet(),cutoff());g.putImageData(im,0,0);save(await Core.pngDPI(await toBlob(c),300),P.sim?'SCI-pryint-NAVCHALNYI.png':`SCI-pryint-N${P.id}.png`);});
+
+/* ---------- проєкт ---------- */
+$('#bSave').onclick=()=>save(new Blob([JSON.stringify(P)],{type:'application/json'}),`SCI-proekt-N${P.id}.json`);$('#bOpen').onclick=()=>$('#fProj').click();
+const reset=()=>{R=LUT=null;shots=[null,null,null];$('#phErr').textContent='';$('#cornerBox').hidden=true;pend=null;store();};
+$('#fProj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!valid(o))throw 0;P=o;reset();go(full(cur())?'res':'sheet');}catch(x){alert('Це не файл проєкту SCI.');}};
+$('#bNew').onclick=()=>{if(P.rounds.some(r=>r.M.some(Boolean))&&!confirm('Усі виміри буде видалено. Спочатку збережіть проєкт, якщо він потрібен. Почати спочатку?'))return;P=fresh();reset();go('sheet');};
+/* ---------- інструкція ---------- */
+$('#urlRow').hidden=!/^http/.test(location.protocol);$('#url').textContent=location.href.split(/[?#]/)[0];$('#bPrint').onclick=()=>print();
+{const q=Core.rng(5);let s='';for(let y=0;y<9;y++)for(let x=0;x<8;x++)s+=`<rect x="${7+x*8}" y="${20+y*7}" width="6" height="5" fill="hsl(${Math.floor(q()*12)*30} ${30+q()*65}% ${25+q()*50}%)"/>`;$('#hs').innerHTML=s;}
+go('sheet');
+})();
+
+</script></body></html>
